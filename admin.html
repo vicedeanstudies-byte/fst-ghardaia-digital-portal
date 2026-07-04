@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة الإدارة - منصة الخدمات الرقمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="main-header"><div class="container nav-wrap"><a href="index.html" class="brand"><img src="assets/logo-fst-ghardaia.png" class="brand-logo" alt=""><span><strong>لوحة إدارة المنصة</strong><small>كلية العلوم والتكنولوجيا - جامعة غرداية</small></span></a><nav class="nav show"><a href="index.html">واجهة الطالب</a></nav></div></header>
+<main class="section-pad"><div class="container">
+  <div class="section-title"><h1>لوحة الإدارة</h1><p>نسخة محلية أولية لعرض الطلبات المسجلة على المتصفح وتصديرها CSV.</p></div>
+  <div class="law-box" id="loginBox"><h3>دخول الإدارة</h3><p>أدخل الرمز الأولي للدخول.</p><div class="track-box"><input id="pinInput" type="password" placeholder="رمز الدخول"><button class="btn primary" id="loginBtn">دخول</button></div></div>
+  <section id="dashboard" style="display:none">
+    <div class="stats-grid" style="margin-bottom:24px;background:transparent;color:var(--ink)"><div class="law-box"><strong id="totalReq">0</strong><span>إجمالي الطلبات</span></div><div class="law-box"><strong id="pendingReq">0</strong><span>قيد الدراسة</span></div><div class="law-box"><strong id="deptReq">0</strong><span>أقسام ممثلة</span></div><div class="law-box"><strong id="todayReq">0</strong><span>طلبات اليوم</span></div></div>
+    <div class="track-box" style="margin-bottom:18px"><input id="searchInput" placeholder="بحث بالاسم، رقم التسجيل، رقم الوصل..."><button class="btn outline" id="exportBtn">تصدير CSV</button><button class="btn ghost" id="clearBtn">مسح البيانات المحلية</button></div>
+    <div class="law-box" style="overflow:auto"><table id="requestsTable" style="width:100%;border-collapse:collapse;min-width:1000px"></table></div>
+  </section>
+</div></main>
+<script src="config.js"></script>
+<script>
+const C=window.FST_CONFIG||{};const key=C.storageKey||'fst_digital_portal_requests_v1';const $=(s)=>document.querySelector(s);function rows(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return[]}}function save(r){localStorage.setItem(key,JSON.stringify(r))}function login(){if($('#pinInput').value===(C.adminPin||'2026')){$('#loginBox').style.display='none';$('#dashboard').style.display='block';render()}else alert('رمز غير صحيح')}function render(filter=''){const data=rows().filter(r=>JSON.stringify(r).includes(filter));$('#totalReq').textContent=rows().length;$('#pendingReq').textContent=rows().filter(r=>r.status==='قيد الدراسة').length;$('#deptReq').textContent=new Set(rows().map(r=>r.department).filter(Boolean)).size;const today=new Date().toLocaleDateString('ar-DZ');$('#todayReq').textContent=rows().filter(r=>(r.createdAt||'').includes(today)).length;const table=$('#requestsTable');table.innerHTML='<thead><tr><th>رقم الوصل</th><th>الاسم</th><th>رقم التسجيل</th><th>القسم</th><th>المستوى</th><th>التخصص</th><th>الوضعية</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>'+data.map(r=>`<tr><td>${r.ref}</td><td>${r.fullNameAr||''}</td><td>${r.studentId||''}</td><td>${r.department||''}</td><td>${r.level||''}</td><td>${r.speciality||''}</td><td>${r.caseType||''}</td><td>${r.status||''}</td><td>${r.createdAt||''}</td></tr>`).join('')+'</tbody>';document.querySelectorAll('th,td').forEach(c=>{c.style.borderBottom='1px solid #e5dfd3';c.style.padding='10px';c.style.textAlign='right'})}function csv(){const data=rows();if(!data.length){alert('لا توجد بيانات');return}const heads=['ref','fullNameAr','fullNameFr','studentId','birthDate','phone','email','department','level','speciality','lastYear','caseType','previousReintegration','reason','attachmentsNote','status','createdAt'];const out=[heads.join(',')].concat(data.map(r=>heads.map(h=>'"'+String(r[h]||'').replaceAll('"','""')+'"').join(','))).join('\n');const blob=new Blob(['\ufeff'+out],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fst_requests.csv';a.click()}document.addEventListener('DOMContentLoaded',()=>{$('#loginBtn').onclick=login;$('#searchInput').oninput=e=>render(e.target.value);$('#exportBtn').onclick=csv;$('#clearBtn').onclick=()=>{if(confirm('هل تريد مسح كل البيانات المحلية؟')){save([]);render()}}});
+</script>
+</body></html>
